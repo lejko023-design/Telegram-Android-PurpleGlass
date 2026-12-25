@@ -9557,13 +9557,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         private final java.util.Random random = new java.util.Random(7);
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final java.util.ArrayList<float[]> flakes = new java.util.ArrayList<>();
-        private final android.view.Choreographer.FrameCallback frame = t -> {
-            invalidate();
-            android.view.Choreographer.getInstance().postFrameCallback(frame);
-        };
+        private final android.view.Choreographer.FrameCallback frame;
         PurpleGlassSnowView(android.content.Context c) {
             super(c);
             setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
+            frame = new android.view.Choreographer.FrameCallback() {
+                @Override
+                public void doFrame(long t) {
+                    invalidate();
+                    android.view.Choreographer.getInstance().postFrameCallback(this);
+                }
+            };
             paint.setColor(0xBFFFFFFF);
             for (int i = 0; i < 80; i++) flakes.add(new float[]{random.nextFloat(), random.nextFloat(), 1f + random.nextFloat() * 3f});
             android.view.Choreographer.getInstance().postFrameCallback(frame);
