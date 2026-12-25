@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_glass_background">#FF160D26</color>
+    <color name="purple_glass_background_dark">#FF0B0614</color>
+    <color name="purple_glass_surface">#B33B1A65</color>
+    <color name="purple_glass_accent">#FF8B5CF6</color>
+</resources>
