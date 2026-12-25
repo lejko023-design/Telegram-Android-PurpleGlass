@@ -62,6 +62,20 @@ jobs:
           launch = Path("TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java")
           if launch.exists():
               code = launch.read_text()
+              # Always repair the snowfall callback if an older run wrote the self-referencing lambda.
+              code = re.sub(r"private final android\\.view\\.Choreographer\\.FrameCallback frame = t -> \\{.*?\\n\\s*\\};", "private final android.view.Choreographer.FrameCallback frame;", code, flags=re.S)
+              if "frame = new android.view.Choreographer.FrameCallback()" not in code:
+                  code = code.replace(
+                      "            paint.setColor(0xBFFFFFFF);",
+                      """            frame = new android.view.Choreographer.FrameCallback() {
+                  @Override
+                  public void doFrame(long t) {
+                      invalidate();
+                      android.view.Choreographer.getInstance().postFrameCallback(this);
+                  }
+              };
+              paint.setColor(0xBFFFFFFF);"""
+                  )
               if "PurpleGlassSnowView" not in code:
                   snow = r'''
               final class PurpleGlassSnowView extends android.view.View {
