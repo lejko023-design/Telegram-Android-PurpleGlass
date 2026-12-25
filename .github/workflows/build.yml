@@ -1,0 +1,159 @@
+name: Import, theme, and build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-build:
+    if: github.event_name == 'workflow_dispatch' || github.run_number == 1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v4
+
+      - name: Import official Telegram Android source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f TMessagesProj/build.gradle ]; then
+            git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/TelegramMessenger/Telegram-Android.git /tmp/telegram-upstream
+            rsync -a --exclude='.git' --exclude='.github/workflows' /tmp/telegram-upstream/ ./
+          fi
+
+      - name: Apply purple glass theme and snowfall
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          colors = Path("TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeColors.java")
+          text = colors.read_text()
+          text = text.replace("0xFF229AF0", "0xFF8B5CF6")
+          text = text.replace("0xFF298ACF", "0xFFB88CFF")
+          text = re.sub(r"(defaultColors\\[key_chat_inBubble\\]\\s*=\\s*)0x[0-9a-fA-F]+;", r"\\g<1>0xB33B1A65;", text)
+          text = re.sub(r"(defaultColors\\[key_chat_outBubble\\]\\s*=\\s*)0x[0-9a-fA-F]+;", r"\\g<1>0xB34C1A7D;", text)
+          text = re.sub(r"(defaultColors\\[key_chat_wallpaper\\]\\s*=\\s*)0x[0-9a-fA-F]+;", r"\\g<1>0xFF160D26;", text)
+          colors.write_text(text)
+
+          values = Path("TMessagesProj/src/main/res/values")
+          values.mkdir(parents=True, exist_ok=True)
+          (values / "purple_glass.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="purple_glass_background">#FF160D26</color>
+              <color name="purple_glass_background_dark">#FF0B0614</color>
+              <color name="purple_glass_surface">#B33B1A65</color>
+              <color name="purple_glass_accent">#FF8B5CF6</color>
+          </resources>
+          """)
+
+          styles = Path("TMessagesProj/src/main/res/values/styles.xml")
+          s = styles.read_text()
+          s = s.replace("@android:color/white", "@color/purple_glass_background")
+          s = s.replace("@android:color/black", "@color/purple_glass_background_dark")
+          styles.write_text(s)
+
+          # A small self-contained snow layer is added to the main activity.
+          launch = Path("TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java")
+          if launch.exists():
+              code = launch.read_text()
+              if "PurpleGlassSnowView" not in code:
+                  snow = r'''
+              final class PurpleGlassSnowView extends android.view.View {
+                  private final java.util.Random random = new java.util.Random(7);
+                  private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                  private final java.util.ArrayList<float[]> flakes = new java.util.ArrayList<>();
+                  private final android.view.Choreographer.FrameCallback frame = t -> {
+                      invalidate();
+                      android.view.Choreographer.getInstance().postFrameCallback(frame);
+                  };
+                  PurpleGlassSnowView(android.content.Context c) {
+                      super(c);
+                      setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
+                      paint.setColor(0xBFFFFFFF);
+                      for (int i = 0; i < 80; i++) flakes.add(new float[]{random.nextFloat(), random.nextFloat(), 1f + random.nextFloat() * 3f});
+                      android.view.Choreographer.getInstance().postFrameCallback(frame);
+                  }
+                  protected void onDraw(android.graphics.Canvas c) {
+                      super.onDraw(c);
+                      float h = getHeight(), w = getWidth();
+                      for (float[] f : flakes) {
+                          f[1] += 0.0015f * f[2];
+                          if (f[1] > 1.05f) { f[1] = -0.02f; f[0] = random.nextFloat(); }
+                          c.drawCircle(f[0] * w, f[1] * h, f[2], paint);
+                      }
+                  }
+                  protected void onDetachedFromWindow() {
+                      android.view.Choreographer.getInstance().removeFrameCallback(frame);
+                      super.onDetachedFromWindow();
+                  }
+              }
+          '''
+                  # Add the nested class before the final class brace.
+                  code = code.rstrip()
+                  code = code[:-1] + snow + "\n}\n"
+                  # Attach overlay after the first content view is installed.
+                  marker = "setContentView("
+                  pos = code.find(marker)
+                  if pos >= 0:
+                      end = code.find(";", pos)
+                      if end >= 0:
+                          end += 1
+                          code = code[:end] + "\n        addContentView(new PurpleGlassSnowView(this), new android.view.ViewGroup.LayoutParams(-1, -1));" + code[end:]
+                  launch.write_text(code)
+          PY
+
+      - name: Save imported source and theme changes
+        shell: bash
+        run: |
+          git config user.name "telegram-purpleglass-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Telegram Android with purple glass theme and snowfall" || true
+          git push
+
+      - name: Configure Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android toolchain
+        shell: bash
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Configure Telegram API for this build only
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_API_ID" || { echo "TELEGRAM_API_ID secret is missing"; exit 1; }
+          test -n "$TELEGRAM_API_HASH" || { echo "TELEGRAM_API_HASH secret is missing"; exit 1; }
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          p = Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
+          s = p.read_text()
+          s = re.sub(r"public static int APP_ID = \\d+;", f"public static int APP_ID = {os.environ['TELEGRAM_API_ID']};", s)
+          s = re.sub(r'public static String APP_HASH = "[^"]+";', f'public static String APP_HASH = "{os.environ["TELEGRAM_API_HASH"]}";', s)
+          p.write_text(s)
+          PY
+
+      - name: Build APK
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_App:assembleAfatRelease --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegram-purpleglass-apk
+          path: |
+            **/build/outputs/apk/**/*.apk
+            **/build/outputs/apk/*.apk
+          if-no-files-found: error
