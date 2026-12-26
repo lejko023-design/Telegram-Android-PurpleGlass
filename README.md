@@ -48,3 +48,5 @@ We moved all translations to https://translations.telegram.org/en/android/. Plea
 ## Local SCAM/DEMO profile UI
 
 This fork includes a visual-only `SCAM/DEMO` panel in the profile screen. It shows editable local demo values for TON, Stars, and gifts plus a decorative emoji badge. The username row also carries a permanent `SCAM/DEMO` label. Values are stored locally in `SharedPreferences` and never represent real balances or payments. No Telegram API, Premium, TON, Stars, wallet, spam, or account changes are used. See `DEMO_UI.md`.
+
+The SCAM/DEMO panel also opens a local demo shop. Test Gift, Purple Theme, and Demo Badge purchases deduct only the local `demo_stars_balance` SharedPreference and add to `demo_inventory`. Insufficient demo Stars are handled explicitly, and `Reset DEMO data` restores the local test state. No Telegram, TON, Stars, Premium, or payment API is called.

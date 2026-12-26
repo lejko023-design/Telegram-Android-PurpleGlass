@@ -17,3 +17,7 @@ Defaults:
 - Gifts: `🎁 3   ✨ 5   🪙 1`
 
 Change the values by tapping the panel in the profile screen and pressing Save.
+
+## SCAM/DEMO-магазин
+
+Кнопка `Открыть SCAM/DEMO-магазин` показывает локальный магазин тестовых предметов: Gift, Purple Theme и Demo Badge. Покупки списывают только `demo_stars_balance` из `SharedPreferences`, добавляют ID предмета в `demo_inventory` и никогда не вызывают Telegram, TON, Stars или платёжные API. При недостатке локального баланса кнопка недоступна, а проверка дополнительно возвращает понятное сообщение. `Reset DEMO data` восстанавливает тестовый баланс и очищает инвентарь.
