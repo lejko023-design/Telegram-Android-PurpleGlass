@@ -126,6 +126,7 @@ import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundPro
 import org.telegram.utils.glass.source.GlassSourceBitmap;
 import org.telegram.ui.Components.blur3.utils.Blur3Utils;
 import org.telegram.ui.Wallet.WalletSendEnterAmount;
+import org.telegram.ui.Cells.DemoWalletCell;
 import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.PagerAdapter;
@@ -678,6 +679,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int userInfoRow;
     private int channelInfoRow;
     private int usernameRow;
+    private int demoWalletRow;
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -11566,6 +11568,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
+        demoWalletRow = -1;
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11761,6 +11764,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
+                }
+                if (user != null) {
+                    // Visual-only local demo panel. It is intentionally marked SCAM/DEMO.
+                    demoWalletRow = rowCount++;
                 }
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
@@ -13982,7 +13989,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                 VIEW_TYPE_EMPTY2 = 31,
                 VIEW_TYPE_TEXT2 = 32,
-                VIEW_TYPE_LINKED_COMMUNITY = 33
+                VIEW_TYPE_LINKED_COMMUNITY = 33,
+                VIEW_TYPE_DEMO_WALLET = 34
                         ;
 
         private Context mContext;
@@ -14013,6 +14021,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     break;
                 case VIEW_TYPE_LINKED_COMMUNITY:
                     view = new CommunityLinkView(mContext, resourcesProvider);
+                    break;
+                case VIEW_TYPE_DEMO_WALLET:
+                    DemoWalletCell demoWalletCell = new DemoWalletCell(mContext, resourcesProvider);
+                    demoWalletCell.setOnClickListener(v -> showDemoWalletSettings((DemoWalletCell) v));
+                    view = demoWalletCell;
                     break;
                 case VIEW_TYPE_TEXT2:
                     final TextView textView = new TextView2(mContext);
@@ -14417,6 +14430,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                     text = new SpannableString(text);
                                     ((SpannableString) text).setSpan(makeUsernameLinkSpan(usernameObj), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                                 }
+                                // Permanent, explicit label: this row is a local visual demo only.
+                                text = TextUtils.concat(text, "  • SCAM/DEMO");
                             } else {
                                 text = "—";
                             }
@@ -14513,6 +14528,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     detailCell.setTag(position);
                     detailCell.textView.setLoading(loadingSpan);
                     detailCell.valueTextView.setLoading(loadingSpan);
+                    break;
+                case VIEW_TYPE_DEMO_WALLET:
+                    DemoWalletCell demoWalletCell = (DemoWalletCell) holder.itemView;
+                    SharedPreferences demoPrefs = getContext().getSharedPreferences("profile_demo_values", Context.MODE_PRIVATE);
+                    demoWalletCell.bind(
+                            demoPrefs.getString("ton", "12.5000"),
+                            demoPrefs.getString("stars", "2500"),
+                            demoPrefs.getString("gifts", "🎁 3   ✨ 5   🪙 1")
+                    );
                     break;
                 case VIEW_TYPE_ABOUT_LINK:
                     AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
@@ -15184,7 +15208,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         position == clearLogsRow || position == switchBackendRow || position == setAvatarRow ||
                         position == addToGroupButtonRow || position == premiumRow || position == premiumGiftingRow ||
                         position == businessRow || position == liteModeRow || position == birthdayRow || position == channelRow ||
-                        position == starsRow || position == tonRow || position == linkedCommunityRow;
+                        position == starsRow || position == tonRow || position == linkedCommunityRow || position == demoWalletRow;
             }
             if (holder.itemView instanceof UserCell) {
                 UserCell userCell = (UserCell) holder.itemView;
@@ -15199,7 +15223,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             int type = holder.getItemViewType();
             return type != VIEW_TYPE_HEADER && type != VIEW_TYPE_DIVIDER && type != VIEW_TYPE_SHADOW &&
                     type != VIEW_TYPE_EMPTY && type != VIEW_TYPE_EMPTY2 && type != VIEW_TYPE_HEADER_EMPTY && type != VIEW_TYPE_BOTTOM_PADDING && type != VIEW_TYPE_SHARED_MEDIA &&
-                    type != 9 && type != 10 && type != VIEW_TYPE_BOT_APP && type != VIEW_TYPE_TEXT2; // These are legacy ones, left for compatibility
+                    type != 9 && type != 10 && type != VIEW_TYPE_BOT_APP && type != VIEW_TYPE_TEXT2 && type != VIEW_TYPE_DEMO_WALLET; // These are legacy ones, left for compatibility
         }
 
         @Override
@@ -15214,6 +15238,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_HEADER;
             } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
+            } else if (position == demoWalletRow) {
+                return VIEW_TYPE_DEMO_WALLET;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
             } else if (position == noteRow) {
@@ -17531,6 +17557,47 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 bottomButton[0].setText(bottomButtonPostText, animated);
             }
         }
+    }
+
+    /** Local-only settings for the visibly marked SCAM/DEMO profile panel. */
+    private void showDemoWalletSettings(DemoWalletCell cell) {
+        Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        SharedPreferences prefs = context.getSharedPreferences("profile_demo_values", Context.MODE_PRIVATE);
+        LinearLayout form = new LinearLayout(context);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(24), dp(4), dp(24), dp(4));
+
+        EditText ton = new EditText(context);
+        ton.setHint("TON (DEMO)");
+        ton.setText(prefs.getString("ton", "12.5000"));
+        form.addView(ton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        EditText stars = new EditText(context);
+        stars.setHint("Stars (DEMO)");
+        stars.setText(prefs.getString("stars", "2500"));
+        form.addView(stars, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        EditText gifts = new EditText(context);
+        gifts.setHint("Gifts (DEMO), например: 🎁 3   ✨ 5   🪙 1");
+        gifts.setText(prefs.getString("gifts", "🎁 3   ✨ 5   🪙 1"));
+        form.addView(gifts, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        AlertDialog dialog = new AlertDialog.Builder(context, resourcesProvider)
+                .setTitle("SCAM/DEMO — локальные значения")
+                .setMessage("Только визуальный макет. Платежи, Premium, Telegram Stars и TON не подключены.")
+                .setView(form)
+                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                .setPositiveButton(LocaleController.getString(R.string.Save), (d, which) -> {
+                    prefs.edit()
+                            .putString("ton", ton.getText().toString())
+                            .putString("stars", stars.getText().toString())
+                            .putString("gifts", gifts.getText().toString())
+                            .apply();
+                    cell.bind(ton.getText().toString(), stars.getText().toString(), gifts.getText().toString());
+                })
+                .create();
+        showDialog(dialog);
     }
 
     private void showStarRatingBottomSheet(View ignoreView) {
