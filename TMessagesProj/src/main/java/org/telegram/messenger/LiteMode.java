@@ -210,6 +210,8 @@ public class LiteMode {
     }
 
     public static boolean isEnabled(int flag) {
+        // Material 3 surfaces replace liquid-glass refraction.
+        flag &= ~FLAG_LIQUID_GLASS;
         if (flag == FLAG_CHAT_FORUM_TWOCOLUMN && AndroidUtilities.isTablet()) {
             // always enabled for tablets
             return true;

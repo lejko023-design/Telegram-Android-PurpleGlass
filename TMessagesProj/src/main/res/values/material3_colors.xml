@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="material3_surface">#FDF8FD</color>
+    <color name="material3_dark_surface">#141218</color>
+    <color name="material3_primary">#6750A4</color>
+    <color name="material3_dark_primary">#D0BCFF</color>
+    <color name="material3_on_surface">#1D1B20</color>
+    <color name="material3_dark_on_surface">#E6E0E9</color>
+</resources>

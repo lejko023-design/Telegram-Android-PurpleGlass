@@ -85,7 +85,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         imageView.setColorFilter(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN));
 
         textView = new TextView(context);
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f);
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         textView.setSingleLine();
         textView.setLines(1);
         textView.setEllipsize(TextUtils.TruncateAt.END);
@@ -154,8 +154,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         if (selectedFactor > 0 && !skipDrawSelector) {
             final float alpha = AnimatorUtils.DECELERATE_INTERPOLATOR.getInterpolation(selectedFactor);
 
-            paintCounterBackground.setColor(Theme.multAlpha(colorSelected, 0.09f * alpha));
-            tmpRectF.set(0, 0, viewWidth, getHeight());
+            paintCounterBackground.setColor(Theme.multAlpha(Theme.getColor(Theme.key_chats_tabletSelectedOverlay, resourcesProvider), alpha));
+            final float indicatorWidth = Math.max(0, Math.min(viewWidth - dp(8), dp(64)));
+            tmpRectF.set((viewWidth - indicatorWidth) / 2f, 0, (viewWidth + indicatorWidth) / 2f, Math.min(getHeight(), dp(32)));
             final float r = Math.min(tmpRectF.width(), tmpRectF.height()) / 2f;
             final float s = lerp(0.6f, 1, selectedFactor) * MathUtils.clamp(attachScale, 0, 1);
             canvas.save();
@@ -271,6 +272,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             colorSelected != Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider) ||
             colorSelectedText != Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider)) {
             updateColorsLottie();
+        } else {
+            invalidate();
         }
     }
 
@@ -279,6 +282,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         colors.add(Theme.key_glass_tabUnselected);
         colors.add(Theme.key_glass_tabSelected);
         colors.add(Theme.key_glass_tabSelectedText);
+        colors.add(Theme.key_chats_tabletSelectedOverlay);
     }
 
     public void updateColorsLottie() {

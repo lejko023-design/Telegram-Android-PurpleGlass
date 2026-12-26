@@ -7,10 +7,11 @@
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:actionBarStyle">@style/ActionBar.Transparent.TMessages.Start</item>
-        <item name="android:colorBackground">@color/purple_glass_background</item>
-        <item name="android:windowBackground">@color/purple_glass_background</item>
+        <item name="android:colorBackground">@color/material3_surface</item>
+        <item name="android:windowBackground">@color/material3_surface</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:colorAccent">@color/material3_primary</item>
     </style>
 
     <style name="Theme.TMessages" parent="Theme.AppCompat.Light">
@@ -18,13 +19,14 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBarOverlay">false</item>
         <item name="android:windowContentOverlay">@null</item>
-        <item name="android:colorBackground">@color/purple_glass_background</item>
-        <item name="android:windowBackground">@color/purple_glass_background</item>
+        <item name="android:colorBackground">@color/material3_surface</item>
+        <item name="android:windowBackground">@color/material3_surface</item>
         <item name="android:itemTextAppearance">@style/ActionBar.Transparent.TMessages.Item</item>
         <item name="android:listViewStyle">@style/Theme.TMessages.ListView</item>
         <item name="android:listChoiceBackgroundIndicator">@drawable/list_selector_ex</item>
         <item name="android:actionBarItemBackground">@drawable/bar_selector_style</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:colorAccent">@color/material3_primary</item>
     </style>
 
     <style name="Theme.TMessages.Dark" parent="Theme.AppCompat.DayNight">
@@ -32,13 +34,14 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBarOverlay">false</item>
         <item name="android:windowContentOverlay">@null</item>
-        <item name="android:colorBackground">@color/purple_glass_background_dark</item>
-        <item name="android:windowBackground">@color/purple_glass_background_dark</item>
+        <item name="android:colorBackground">@color/material3_dark_surface</item>
+        <item name="android:windowBackground">@color/material3_dark_surface</item>
         <item name="android:itemTextAppearance">@style/ActionBar.Transparent.TMessages.Item</item>
         <item name="android:listViewStyle">@style/Theme.TMessages.ListView</item>
         <item name="android:listChoiceBackgroundIndicator">@drawable/list_selector_ex</item>
         <item name="android:actionBarItemBackground">@drawable/bar_selector_style</item>
         <item name="android:textViewStyle">@style/MyTextViewStyle</item>
+        <item name="android:colorAccent">@color/material3_dark_primary</item>
     </style>
 
     <style name="Theme.TMessages.PopupNotification" parent="Theme.TMessages">
@@ -112,7 +115,7 @@
     <!--ACTION BAR-->
 
     <style name="ActionBar.Transparent.TMessages.Start" parent="android:style/Widget.Holo.Light.ActionBar">
-        <item name="android:background">#ff527da3</item>
+        <item name="android:background">@color/material3_surface</item>
         <item name="android:logo">@drawable/transparent</item>
         <item name="android:title">""</item>
     </style>

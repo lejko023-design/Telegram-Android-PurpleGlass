@@ -1288,21 +1288,21 @@ public class Theme {
 
         public int getPreviewInColor() {
             if (firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
-                return 0xffffffff;
+                return 0xFFF3EDF7;
             }
             return previewInColor;
         }
 
         public int getPreviewOutColor() {
             if (firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
-                return 0xfff0fee0;
+                return 0xFFEADDFF;
             }
             return previewOutColor;
         }
 
         public int getPreviewBackgroundColor() {
             if (firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
-                return 0xffcfd9e3;
+                return 0xFFFDF8FD;
             }
             return previewBackgroundColor;
         }
@@ -1493,19 +1493,20 @@ public class Theme {
                     themeAccent.patternSlug = patternSlugs[a];
                 }
 
-                //override default themes
-                if (isHome(themeAccent) && name.equals("Dark Blue") || name.equals("Night")) {
-                    themeAccent.myMessagesAccentColor = 0xff258DE5;
-                    themeAccent.myMessagesGradientAccentColor1 = 0xff4272DF;
-                    themeAccent.myMessagesGradientAccentColor2 = 0xff8146D7;
-                    themeAccent.myMessagesGradientAccentColor3 = 0xff9F3EAA;
-                    if (name.equals("Night")) {
-                        themeAccent.patternIntensity = -0.57f;
-                        themeAccent.backgroundOverrideColor = 0xff6c7fa6;
-                        themeAccent.backgroundGradientOverrideColor1 = 0xff2e344b;
-                        themeAccent.backgroundGradientOverrideColor2 = 0xff7874a7;
-                        themeAccent.backgroundGradientOverrideColor3 = 0xff333258;
-                    }
+                // Material 3 built-ins use a tonal, opaque baseline. Other user accents remain editable.
+                if (themeAccent.id == 0 || themeAccent.id == DEFALT_THEME_ACCENT_ID || isHome(themeAccent)) {
+                    final boolean materialDark = "Night".equals(name) || "Dark Blue".equals(name);
+                    themeAccent.accentColor = materialDark ? 0xFFD0BCFF : 0xFF6750A4;
+                    themeAccent.myMessagesAccentColor = 0;
+                    themeAccent.myMessagesGradientAccentColor1 = 0;
+                    themeAccent.myMessagesGradientAccentColor2 = 0;
+                    themeAccent.myMessagesGradientAccentColor3 = 0;
+                    themeAccent.backgroundOverrideColor = materialDark ? 0xFF141218 : 0xFFFDF8FD;
+                    themeAccent.backgroundGradientOverrideColor1 = 0x100000000L;
+                    themeAccent.backgroundGradientOverrideColor2 = 0x100000000L;
+                    themeAccent.backgroundGradientOverrideColor3 = 0x100000000L;
+                    themeAccent.patternIntensity = 0;
+                    themeAccent.patternSlug = "";
                 }
                 themeAccentsMap.put(themeAccent.id, themeAccent);
                 themeAccents.add(themeAccent);
@@ -3692,9 +3693,9 @@ public class Theme {
         ThemeInfo themeInfo = new ThemeInfo();
         themeInfo.name = "Blue";
         themeInfo.assetName = "bluebubbles.attheme";
-        themeInfo.previewBackgroundColor = 0xff95beec;
-        themeInfo.previewInColor = 0xffffffff;
-        themeInfo.previewOutColor = 0xffd0e6ff;
+        themeInfo.previewBackgroundColor = 0xFFFDF8FD;
+        themeInfo.previewInColor = 0xFFF3EDF7;
+        themeInfo.previewOutColor = 0xFFEADDFF;
         themeInfo.firstAccentIsDefault = true;
         themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;
         themeInfo.sortIndex = 1;
@@ -3718,9 +3719,9 @@ public class Theme {
         themeInfo = new ThemeInfo();
         themeInfo.name = "Dark Blue";
         themeInfo.assetName = "darkblue.attheme";
-        themeInfo.previewBackgroundColor = 0xff5f6e82;
-        themeInfo.previewInColor = 0xff76869c;
-        themeInfo.previewOutColor = 0xff82a8e3;
+        themeInfo.previewBackgroundColor = 0xFF141218;
+        themeInfo.previewInColor = 0xFF211F26;
+        themeInfo.previewOutColor = 0xFF4F378B;
         themeInfo.sortIndex = 3;
         themeInfo.setAccentColorOptions(
                 new int[]    {                    0xFF927BD4,                    0xFF698AFB,                    0xFF23A7F0,                    0xFF7B71D1,                    0xFF69B955,                    0xFF2990EA,                    0xFF7082E9,                    0xFF66BAED,                    0xff3685fa,                    0xff46c8ed,                    0xff64AC5F,                    0xffeb7cb1,                    0xffee902a,                    0xffa281f0,                    0xffd34324,                    0xffeebd34,                    0xff7f8fab,                    0xff3581e3 },
@@ -3742,9 +3743,9 @@ public class Theme {
         themeInfo = new ThemeInfo();
         themeInfo.name = "Arctic Blue";
         themeInfo.assetName = "arctic.attheme";
-        themeInfo.previewBackgroundColor = 0xffe1e9f0;
-        themeInfo.previewInColor = 0xffffffff;
-        themeInfo.previewOutColor = 0xff6ca1eb;
+        themeInfo.previewBackgroundColor = 0xFFFDF8FD;
+        themeInfo.previewInColor = 0xFFF3EDF7;
+        themeInfo.previewOutColor = 0xFFEADDFF;
         themeInfo.sortIndex = 5;
         themeInfo.setAccentColorOptions(
                 new int[]    {                    0xFF40B1E2,                    0xFF41B05D,                    0xFFCE8C20,                    0xFF57A3EB,                    0xFFDE8534,                    0xFFCC6189,                    0xFF3490EB,                    0xFF43ACC7,                    0xFF52AC44,                    0xFFCD5F93,                    0xFFD28036,                    0xFF8366CC,                    0xFFCE4E57,                    0xFFD3AE40,                    0xFF7B88AB },
@@ -3766,9 +3767,9 @@ public class Theme {
         themeInfo = new ThemeInfo();
         themeInfo.name = "Day";
         themeInfo.assetName = "day.attheme";
-        themeInfo.previewBackgroundColor = 0xffffffff;
-        themeInfo.previewInColor = 0xffebeef4;
-        themeInfo.previewOutColor = 0xff7cb2fe;
+        themeInfo.previewBackgroundColor = 0xFFFDF8FD;
+        themeInfo.previewInColor = 0xFFF3EDF7;
+        themeInfo.previewOutColor = 0xFFEADDFF;
         themeInfo.sortIndex = 2;
         themeInfo.setAccentColorOptions(
                 new int[]    { 0xFF56A2C9, 0xFFCC6E83, 0xFFD08E47, 0xFFCC6462, 0xFF867CD2, 0xFF4C91DF, 0xFF57B4D9, 0xFF54B169, 0xFFD9BF3F, 0xFFCC6462, 0xFFCC6E83, 0xFF9B7BD2, 0xFFD79144, 0xFF7B88AB },
@@ -3790,9 +3791,9 @@ public class Theme {
         themeInfo = new ThemeInfo();
         themeInfo.name = "Night";
         themeInfo.assetName = "night.attheme";
-        themeInfo.previewBackgroundColor = 0xff535659;
-        themeInfo.previewInColor = 0xff747A84;
-        themeInfo.previewOutColor = 0xff75A2E6;
+        themeInfo.previewBackgroundColor = 0xFF141218;
+        themeInfo.previewInColor = 0xFF211F26;
+        themeInfo.previewOutColor = 0xFF4F378B;
         themeInfo.sortIndex = 4;
         themeInfo.setAccentColorOptions(
                 new int[]    {                    0xFF6ABE3F,                    0xFF8D78E3,                    0xFFDE5E7E,                    0xFF5977E8,                    0xFFDBC11A,                    0xff3e88f7,                    0xff4ab5d3,                    0xff4ab841,                    0xffd95576,                    0xffe27d2b,                    0xff936cda,                    0xffd04336,                    0xffe8ae1c,                    0xff7988a3 },
@@ -9251,7 +9252,7 @@ public class Theme {
             settings.isPatternWallpaper = currentTheme.patternBgColor != 0;
         }
         if (!overrideTheme) {
-            int backgroundColor = defaultTheme ? 0 : currentColors.get(key_chat_wallpaper);
+            int backgroundColor = currentColors.get(key_chat_wallpaper);
             int gradientToColor3 = currentColors.get(key_chat_wallpaper_gradient_to3);
             int gradientToColor2 = currentColors.get(key_chat_wallpaper_gradient_to2);
             int gradientToColor1 = currentColors.get(key_chat_wallpaper_gradient_to1);
