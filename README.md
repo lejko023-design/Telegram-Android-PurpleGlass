@@ -44,3 +44,7 @@ You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android 
 ### Localization
 
 We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+
+## Local SCAM/DEMO profile UI
+
+This fork includes a visual-only `SCAM/DEMO` panel in the profile screen. It shows editable local demo values for TON, Stars, and gifts plus a decorative emoji badge. The username row also carries a permanent `SCAM/DEMO` label. Values are stored locally in `SharedPreferences` and never represent real balances or payments. No Telegram API, Premium, TON, Stars, wallet, spam, or account changes are used. See `DEMO_UI.md`.
